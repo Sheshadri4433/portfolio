@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, CheckCircle2, Github, Info, Linkedin, Mail, Send } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Github, Linkedin, Mail, Send } from 'lucide-react';
 import { portfolioData } from '../../data/portfolioData';
 import { RevealOnScroll } from '../common/RevealOnScroll';
 
@@ -39,34 +39,46 @@ export function Contact() {
     if (form.gotcha) return; // Honeypot trap
     if (!validate()) return;
 
-    if (!hasFormspree) {
-      setStatus({
-        state: 'unconfigured',
-        message:
-          'Formspree is not connected yet. Add your Formspree Form ID in src/data/portfolioData.js (or .env as VITE_FORMSPREE_ID) to enable direct submissions, or click "Open in Email App" below.',
-      });
-      return;
-    }
-
     setStatus({ state: 'submitting', message: '' });
     try {
-      const endpoint = `https://formspree.io/f/${portfolioData.contact.formspreeId.trim()}`;
+      const endpoint = hasFormspree
+        ? `https://formspree.io/f/${portfolioData.contact.formspreeId.trim()}`
+        : `https://formsubmit.co/ajax/${encodeURIComponent(portfolioData.contact.email)}`;
+
+      const payload = hasFormspree
+        ? {
+            name: form.name.trim(),
+            email: form.email.trim(),
+            subject: form.subject.trim() || 'Portfolio Contact Message',
+            message: form.message.trim(),
+          }
+        : {
+            name: form.name.trim(),
+            email: form.email.trim(),
+            _subject: form.subject.trim() || 'Portfolio Contact Message',
+            _replyto: form.email.trim(),
+            _template: 'table',
+            message: form.message.trim(),
+          };
+
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({
-          name: form.name.trim(),
-          email: form.email.trim(),
-          subject: form.subject.trim() || 'Portfolio Contact Message',
-          message: form.message.trim(),
-        }),
+        body: JSON.stringify(payload),
       });
 
-      if (!res.ok) {
-        throw new Error('Submission failed');
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || data.success === false || data.success === 'false') {
+        const msg =
+          typeof data.message === 'string' && data.message.toLowerCase().includes('activat')
+            ? 'Almost ready! FormSubmit sent a one-time activation link to your Gmail — click it once to start receiving messages.'
+            : 'Could not send message right now. Please try emailing directly.';
+        setStatus({ state: 'error', message: msg });
+        return;
       }
 
       setStatus({
@@ -153,20 +165,6 @@ export function Contact() {
                 </p>
               </div>
             </a>
-
-            {!hasFormspree && (
-              <div className="rounded-xl border border-dashed border-borderc bg-surface/60 p-4 text-xs leading-relaxed text-muted">
-                <p className="flex items-center gap-1.5 font-semibold text-ink">
-                  <Info className="h-4 w-4 text-accent" />
-                  Formspree Setup Ready
-                </p>
-                <p className="mt-1">
-                  Add your free Formspree ID in{' '}
-                  <code className="font-mono text-accent">src/data/portfolioData.js</code> to
-                  receive form messages directly in your inbox.
-                </p>
-              </div>
-            )}
           </div>
 
           <form
@@ -201,7 +199,7 @@ export function Contact() {
                   className="mt-1.5 w-full rounded-xl border border-borderc bg-elevated/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
                 />
                 {errors.name && (
-                  <p role="alert" className="mt-1 text-xs text-rose-400">
+                  <p role="alert" className="mt-1 text-xs font-medium text-rose-500">
                     {errors.name}
                   </p>
                 )}
@@ -221,7 +219,7 @@ export function Contact() {
                   className="mt-1.5 w-full rounded-xl border border-borderc bg-elevated/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
                 />
                 {errors.email && (
-                  <p role="alert" className="mt-1 text-xs text-rose-400">
+                  <p role="alert" className="mt-1 text-xs font-medium text-rose-500">
                     {errors.email}
                   </p>
                 )}
@@ -256,7 +254,7 @@ export function Contact() {
                 className="mt-1.5 w-full resize-y rounded-xl border border-borderc bg-elevated/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
               />
               {errors.message && (
-                <p role="alert" className="mt-1 text-xs text-rose-400">
+                <p role="alert" className="mt-1 text-xs font-medium text-rose-500">
                   {errors.message}
                 </p>
               )}
@@ -265,14 +263,14 @@ export function Contact() {
             {status.state === 'success' && (
               <div
                 role="status"
-                className="flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-300"
+                className="flex items-start gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 p-3.5 text-xs font-medium text-ink"
               >
-                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-500" />
                 <span>{status.message}</span>
               </div>
             )}
 
-            {(status.state === 'error' || status.state === 'unconfigured') && (
+            {status.state === 'error' && (
               <div
                 role="alert"
                 className="flex flex-col gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs text-ink"
