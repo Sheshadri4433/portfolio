@@ -20,18 +20,7 @@ export function Navbar() {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    const handleMobileNavClick = (e, href) => {
-    e.preventDefault();
-    setMobileOpen(false);
-    const target = document.querySelector(href);
-    if (target) {
-      window.setTimeout(() => {
-        target.scrollIntoView({ behavior: 'smooth' });
-      }, 60);
-    }
-  };
-
-  return () => window.removeEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const handleMobileNavClick = (e, href) => {
