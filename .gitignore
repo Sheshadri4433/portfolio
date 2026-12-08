@@ -1,0 +1,22 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.*
+
+# Production build
+dist
+dist-ssr
+
+# Local env files
+.env
+.env.local
+.env.*.local
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+*.log
+
+.vercel
+.env*
