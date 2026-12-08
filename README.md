@@ -7,7 +7,7 @@ A responsive, accessible personal portfolio built with **React + Vite**, **Tailw
 ## Features
 
 - **7 Sections**: Hero (typing role animation), About (studio portrait with interactive 3D tilt & halo animations), Skills, Filterable Projects with 3D tilt & detail modal, Education & Experience Timeline, Contact form (Formspree + `mailto:` fallback), and Footer.
-- **6 Switchable Themes** (persisted in `localStorage`, defaulting to **Midnight Dark**):
+- **6 Switchable Themes** (persisted in `localStorage`, defaulting to **Nature**):
   - **Midnight Dark** (deep navy & electric sky blue)
   - **Minimal Light** (crisp white & sapphire blue)
   - **Cyberpunk Neon** (neon cyan & magenta cyber grid)

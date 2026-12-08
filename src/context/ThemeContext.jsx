@@ -45,13 +45,13 @@ export const THEMES = [
   },
 ];
 
-const STORAGE_KEY = 'sheshadri-portfolio-theme';
-const DEFAULT_THEME = 'midnight-dark';
+const STORAGE_KEY = 'sheshadri-portfolio-theme-v2';
+const DEFAULT_THEME = 'nature';
 
 const ThemeContext = createContext({
   theme: DEFAULT_THEME,
   setTheme: () => {},
-  currentThemeMeta: THEMES[1],
+  currentThemeMeta: THEMES[5],
 });
 
 export function ThemeProvider({ children }) {
@@ -82,7 +82,7 @@ export function ThemeProvider({ children }) {
     }
   };
 
-  const currentThemeMeta = THEMES.find((t) => t.id === theme) || THEMES[1];
+  const currentThemeMeta = THEMES.find((t) => t.id === theme) || THEMES[5];
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, currentThemeMeta }}>
