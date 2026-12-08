@@ -183,11 +183,15 @@ export const portfolioData = {
     linkedin: 'https://www.linkedin.com/in/sheshadri-s-5208ba375/',
     github: 'https://github.com/Sheshadri4433',
     /**
-     * FORMSPREE SETUP:
-     * 1. Create a free account at https://formspree.io and click "+ New Form".
-     * 2. Copy your Form ID (looks like "xwkgabcd" from https://formspree.io/f/xwkgabcd).
-     * 3. Either set VITE_FORMSPREE_ID=xwkgabcd in .env, OR paste it directly below.
+     * CONTACT FORM SETUP (Pick either Web3Forms OR Formspree):
+     * Option A — Web3Forms (Fastest, no password):
+     *   1. Visit https://web3forms.com/#start and enter your email (sheshadris4434@gmail.com).
+     *   2. Copy the Access Key emailed to you and paste it into web3formsKey below (or VITE_WEB3FORMS_KEY).
+     * Option B — Formspree:
+     *   1. Create a free form at https://formspree.io and copy the Form ID (e.g. "xwkgabcd").
+     *   2. Paste it into formspreeId below (or VITE_FORMSPREE_ID).
      */
+    web3formsKey: import.meta.env.VITE_WEB3FORMS_KEY || '',
     formspreeId: import.meta.env.VITE_FORMSPREE_ID || '',
   },
 };

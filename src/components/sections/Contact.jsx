@@ -10,7 +10,9 @@ export function Contact() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ state: 'idle', message: '' });
 
-  const hasFormspree = Boolean(portfolioData.contact.formspreeId?.trim());
+  const web3formsKey = portfolioData.contact.web3formsKey?.trim();
+  const formspreeId = portfolioData.contact.formspreeId?.trim();
+  const hasDirectProvider = Boolean(web3formsKey || formspreeId);
 
   const validate = () => {
     const nextErrors = {};
@@ -34,19 +36,37 @@ export function Contact() {
     }
   };
 
+  const mailtoHref = `mailto:${portfolioData.contact.email}?subject=${encodeURIComponent(
+    form.subject || `Portfolio Inquiry from ${form.name || 'Visitor'}`
+  )}&body=${encodeURIComponent(
+    form.message
+      ? `From: ${form.name} (${form.email})\n\n${form.message}`
+      : ''
+  )}`;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (form.gotcha) return; // Honeypot trap
     if (!validate()) return;
 
+    if (!hasDirectProvider) {
+      setStatus({
+        state: 'success',
+        message: `Ready to send via your email app to ${portfolioData.contact.email}. Click "Open in Email App" below if it did not open automatically.`,
+      });
+      window.location.href = mailtoHref;
+      return;
+    }
+
     setStatus({ state: 'submitting', message: '' });
     try {
-      const endpoint = hasFormspree
-        ? `https://formspree.io/f/${portfolioData.contact.formspreeId.trim()}`
-        : `https://formsubmit.co/ajax/${encodeURIComponent(portfolioData.contact.email)}`;
+      const endpoint = web3formsKey
+        ? 'https://api.web3forms.com/submit'
+        : `https://formspree.io/f/${formspreeId}`;
 
-      const payload = hasFormspree
+      const payload = web3formsKey
         ? {
+            access_key: web3formsKey,
             name: form.name.trim(),
             email: form.email.trim(),
             subject: form.subject.trim() || 'Portfolio Contact Message',
@@ -55,9 +75,7 @@ export function Contact() {
         : {
             name: form.name.trim(),
             email: form.email.trim(),
-            _subject: form.subject.trim() || 'Portfolio Contact Message',
-            _replyto: form.email.trim(),
-            _template: 'table',
+            subject: form.subject.trim() || 'Portfolio Contact Message',
             message: form.message.trim(),
           };
 
@@ -73,11 +91,10 @@ export function Contact() {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok || data.success === false || data.success === 'false') {
-        const msg =
-          typeof data.message === 'string' && data.message.toLowerCase().includes('activat')
-            ? 'Almost ready! FormSubmit sent a one-time activation link to your Gmail — click it once to start receiving messages.'
-            : 'Could not send message right now. Please try emailing directly.';
-        setStatus({ state: 'error', message: msg });
+        setStatus({
+          state: 'error',
+          message: 'Could not send message right now. Please use "Open in Email App" below.',
+        });
         return;
       }
 
@@ -89,14 +106,10 @@ export function Contact() {
     } catch {
       setStatus({
         state: 'error',
-        message: 'Could not send message right now. Please try emailing directly.',
+        message: 'Could not send message right now. Please use "Open in Email App" below.',
       });
     }
   };
-
-  const mailtoHref = `mailto:${portfolioData.contact.email}?subject=${encodeURIComponent(
-    form.subject || `Portfolio Inquiry from ${form.name || 'Visitor'}`
-  )}&body=${encodeURIComponent(form.message)}`;
 
   return (
     <section id="contact" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
@@ -263,10 +276,20 @@ export function Contact() {
             {status.state === 'success' && (
               <div
                 role="status"
-                className="flex items-start gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 p-3.5 text-xs font-medium text-ink"
+                className="flex flex-col gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 p-3.5 text-xs font-medium text-ink"
               >
-                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-500" />
-                <span>{status.message}</span>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-500" />
+                  <span>{status.message}</span>
+                </div>
+                {!hasDirectProvider && (
+                  <a
+                    href={mailtoHref}
+                    className="inline-flex w-fit items-center gap-1.5 font-semibold text-accent hover:underline"
+                  >
+                    Open in Email App →
+                  </a>
+                )}
               </div>
             )}
 
