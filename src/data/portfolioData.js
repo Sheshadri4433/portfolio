@@ -191,7 +191,7 @@ export const portfolioData = {
      *   1. Create a free form at https://formspree.io and copy the Form ID (e.g. "xwkgabcd").
      *   2. Paste it into formspreeId below (or VITE_FORMSPREE_ID).
      */
-    web3formsKey: import.meta.env.VITE_WEB3FORMS_KEY || '',
+    web3formsKey: import.meta.env.VITE_WEB3FORMS_KEY || '7797b05e-8751-47b1-ba76-cfa07e70d607',
     formspreeId: import.meta.env.VITE_FORMSPREE_ID || '',
   },
 };
